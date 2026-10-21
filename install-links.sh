@@ -29,6 +29,7 @@ for filename in \
   .config/bat/themes/daghall.tmTheme \
   .config/btop/btop.conf \
   .config/bettercmdtab/config.json \
+  .claude/CLAUDE.md \
   scripts \
   bin \
 ; do
