@@ -10,7 +10,7 @@ function check_success() {
   fi
 }
 
-for file_destination in \
+for filename in \
   .bashrc \
   .bash_profile \
   .vimrc \
@@ -33,16 +33,13 @@ for file_destination in \
   bin \
 ; do
 
-  if [[ "$file_destination" =~ / ]]; then
-    filename=${file_destination/.config\//}
-    dir="$HOME/$(dirname $file_destination)"
+  if [[ "$filename" =~ / ]]; then
+    dir="$HOME/$(dirname $filename)"
   else
-    filename=$(basename $file_destination | sed 's#__#/#g')
-    dir="."
+    dir="$HOME"
   fi
 
-  DEBUG_LOG "  $filename → ~/$file_destination"
-  DEBUG_LOG "  directory: $dir"
+  DEBUG_LOG "  Destination: ${dir/#$HOME/\~}/$(basename $filename)"
 
   if [[ ! -d "$dir" ]]; then
     printf "Creating directory %s " $dir
@@ -53,14 +50,18 @@ for file_destination in \
   fi
 
 
-  if [[ ! -L "$HOME/$file_destination" ]]; then
-    printf "Linking %s " $filename
-    ln -s $(pwd)/$filename ~/$file_destination 2>/dev/null
+  if [[ ! -L "$HOME/$filename" ]]; then
+    if [[ -f "$HOME/$filename" ]]; then
+      printf "Warning! %s is a regular file!\n" $filename
+    else
+      printf "Linking %s " $filename
+      ln -s $(pwd)/$filename ~/$filename 2>/dev/null
 
-    ec=$?
-    check_success $ec
+      ec=$?
+      check_success $ec
+    fi
   else
-    printf "Skipping %s\n" $file_destination
+    printf "Skipping %s\n" $filename
   fi
 done
 
